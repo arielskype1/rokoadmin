@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontrol Gudang, Etalase, Omset & Uang Fisik</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --green: #16a34a;
+    --amber: #d97706;
+    --red: #dc2626;
+    --purple: #7c3aed;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 12px; max-width: 760px; margin: auto; padding-bottom: 85px; }
+
+  /* Header */
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .header h1 { font-size: 16px; font-weight: 800; color: var(--primary); }
+  .date-badge { font-size: 11px; color: var(--muted); background: #e2e8f0; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
+
+  /* Summary Cards */
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .stat-card { background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+  .stat-card.omset { background: var(--primary); color: #fff; border: none; }
+  .stat-card.untung { background: #14532d; color: #fff; border: none; }
+  .stat-card.total-modal { background: #eff6ff; border-color: #bfdbfe; grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
+  .stat-label { font-size: 10px; opacity: 0.85; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 700; }
+  .stat-value { font-size: 18px; font-weight: 800; }
+  .stat-value.sm { font-size: 15px; }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .omset .stat-sub { color: #38bdf8; font-weight: 600; }
+  .untung .stat-sub { color: #86efac; font-weight: 600; }
+  .total-modal .stat-value { color: var(--accent); }
+
+  /* Panel Cek Uang Cash Langsung */
+  .cash-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .cash-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .cash-title { font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.3px; }
+  .badge-status { font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 800; }
+  .status-pas { background: #dcfce7; color: var(--green); }
+  .status-lebih { background: #dbeafe; color: var(--accent); }
+  .status-kurang { background: #fee2e2; color: var(--red); }
+  .status-kosong { background: #e2e8f0; color: var(--muted); }
+
+  .cash-input-wrap { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 6px 10px; }
+  .cash-input-wrap span { font-size: 14px; font-weight: 800; color: var(--muted); }
+  .cash-input-wrap input { flex: 1; border: none; background: transparent; font-size: 16px; font-weight: 800; color: var(--primary); outline: none; width: 100%; }
+  .cash-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 7px; font-weight: 600; }
+
+  /* Action Bar */
+  .actions { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  button { border: none; border-radius: 8px; padding: 9px 11px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  button:active { transform: scale(0.97); }
+  .btn-add { background: var(--accent); color: #fff; flex: 1; }
+  .btn-copy { background: var(--green); color: #fff; }
+  .btn-reset-day { background: var(--amber); color: #fff; }
+
+  /* Filter Tabs */
+  .filter-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 10px; }
+  .filter-btn { background: transparent; color: var(--muted); padding: 8px 6px; border-radius: 7px; font-size: 12px; font-weight: 700; }
+  .filter-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  /* Form Tambah Produk */
+  .add-box { background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; display: none; }
+  .add-box.show { display: block; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .form-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  .form-group input { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+  .full { grid-column: span 2; }
+
+  /* Item Card */
+  .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .item-name { font-weight: 800; font-size: 15px; color: var(--primary); }
+  .item-price { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .btn-del { background: transparent; color: var(--red); padding: 2px 6px; font-size: 11px; }
+
+  /* Grid Stok Gudang vs Etalase vs Terjual */
+  .stock-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #f8fafc; padding: 8px; border-radius: 8px; margin-bottom: 8px; text-align: center; border: 1px solid #f1f5f9; }
+  .stock-box span { display: block; font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  .stock-box strong { font-size: 13px; display: block; margin-top: 2px; }
+  .stock-box small { font-size: 10px; color: var(--muted); display: block; }
+  .c-gudang { color: var(--purple); }
+  .c-etalase { color: var(--accent); }
+  .c-omset { color: var(--green); }
+
+  /* Controls */
+  .controls { display: flex; gap: 5px; flex-wrap: wrap; }
+  .btn-sell { flex: 1; min-width: 62px; background: #eff6ff; color: var(--accent); border: 1px solid #bfdbfe; padding: 7px 6px; }
+  .btn-move { background: #f3e8ff; color: var(--purple); border: 1px solid #ddd6fe; padding: 7px 8px; }
+  .btn-undo { background: #fee2e2; color: var(--red); padding: 7px 8px; }
+  .btn-quick-harga { background: #ecfdf5; color: var(--green); border: 1px solid #bbf7d0; padding: 7px 8px; }
+  .btn-quick-stok { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; padding: 7px 8px; }
+  .btn-edit { background: #f1f5f9; color: var(--primary); border: 1px solid #cbd5e1; padding: 7px 8px; }
+
+  /* Modal Umum (WA & Reset) */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+  .modal-bg.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 440px; border-radius: 12px; padding: 16px; }
+  .modal-box textarea { width: 100%; height: 220px; margin: 10px 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; font-family: monospace; }
+  .reset-opt-btn { width: 100%; text-align: left; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; }
+  .reset-opt-btn strong { display: block; font-size: 13px; margin-bottom: 2px; }
+  .reset-opt-btn span { font-size: 11px; color: var(--muted); font-weight: 400; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Kontrol Gudang, Etalase & Omset</h1>
+    <div class="date-badge" id="todayDate"></div>
+  </div>
+
+  <!-- Ringkasan Omset, Untung & Modal -->
+  <div class="summary-grid">
+    <div class="stat-card omset">
+      <div class="stat-label">OMSET HARI INI (WEB)</div>
+      <div class="stat-value" id="totalOmset">Rp 0</div>
+      <div class="stat-sub" id="totalTerjualText">0 Bks | 0 Btg</div>
+    </div>
+
+    <div class="stat-card untung">
+      <div class="stat-label">ESTIMASI UNTUNG</div>
+      <div class="stat-value" id="totalUntung">Rp 0</div>
+      <div class="stat-sub" id="modalTerjualText">Modal Terjual: Rp 0</div>
+    </div>
+
+    <div class="stat-card total-modal">
+      <div>
+        <div class="stat-label">TOTAL MODAL STOK (GUDANG + ETALASE)</div>
+        <div class="stat-value" id="modalTotal">Rp 0</div>
+      </div>
+      <div style="text-align: right;">
+        <div class="stat-label">Total Fisik</div>
+        <div class="stat-sub" id="fisikTotalText" style="color:var(--primary); font-weight:700;">0 Bks | 0 Btg</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Modal di Gudang</div>
+      <div class="stat-value sm" style="color:var(--purple)" id="modalGudang">Rp 0</div>
+      <div class="stat-sub" id="fisikGudangText">0 Bungkus</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">Modal di Etalase</div>
+      <div class="stat-value sm" style="color:var(--accent)" id="modalEtalase">Rp 0</div>
+      <div class="stat-sub" id="fisikEtalaseText">0 Bks | 0 Btg</div>
+    </div>
+  </div>
+
+  <!-- Cek Uang Cash Fisik (Input Nominal Langsung) -->
+  <div class="cash-box">
+    <div class="cash-top">
+      <span class="cash-title">Uang Cash Fisik</span>
+      <span class="badge-status status-kosong" id="cashStatusBadge">Belum Diisi</span>
+    </div>
+    <div class="cash-input-wrap">
+      <span>Rp</span>
+      <input type="number" id="inCashFisik" placeholder="Masukkan total uang cash..." oninput="updateCashData()">
+    </div>
+    <div class="cash-info">
+      <span id="lblTargetOmset">Omset Web: Rp 0</span>
+      <span id="lblSelisih">Selisih: Rp 0</span>
+    </div>
+  </div>
+
+  <!-- Tombol Aksi -->
+  <div class="actions">
+    <button class="btn-add" onclick="toggleAddForm()">+ Tambah Merk</button>
+    <button class="btn-copy" onclick="copyLaporan()">Salin Laporan WA</button>
+    <button class="btn-reset-day" onclick="bukaModalReset()">Reset Data</button>
+  </div>
+
+  <!-- Filter Jenis Rokok -->
+  <div class="filter-bar">
+    <button class="filter-btn active" id="btn-all" onclick="setFilter('all')">Semua</button>
+    <button class="filter-btn" id="btn-bungkusan" onclick="setFilter('bungkusan')">Bungkusan</button>
+    <button class="filter-btn" id="btn-ketengan" onclick="setFilter('ketengan')">Ketengan / Eceran</button>
+  </div>
+
+  <!-- Form Tambah Merk -->
+  <div class="add-box" id="addForm">
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nama Rokok</label>
+        <input type="text" id="inNama" placeholder="Contoh: Surya 16">
+      </div>
+      <div class="form-group">
+        <label>Harga Modal / Bks (Rp)</label>
+        <input type="number" id="inModalBks" placeholder="Contoh: 32500">
+      </div>
+      <div class="form-group">
+        <label>Isi per Bungkus (Btg)</label>
+        <input type="number" id="inIsi" value="16">
+      </div>
+      <div class="form-group">
+        <label>Harga Jual / Bks (Rp)</label>
+        <input type="number" id="inHargaBks" placeholder="Contoh: 35000">
+      </div>
+      <div class="form-group">
+        <label>Harga Jual / Btg (Rp, 0 jika tidak diecer)</label>
+        <input type="number" id="inHargaBtg" placeholder="Contoh: 2500 atau 0">
+      </div>
+      <div class="form-group">
+        <label>Stok Awal Gudang (Bks)</label>
+        <input type="number" id="inStokGudang" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Stok Awal Etalase (Bks)</label>
+        <input type="number" id="inStokEtalase" placeholder="0">
+      </div>
+    </div>
+    <button class="btn-add" style="width:100%" onclick="tambahProduk()">Simpan Produk</button>
+  </div>
+
+  <!-- Daftar Produk -->
+  <div id="productList"></div>
+
+  <!-- Modal Pilihan Reset -->
+  <div class="modal-bg" id="resetModal">
+    <div class="modal-box">
+      <strong style="font-size:15px;">Pilih Jenis Reset</strong>
+      <p style="font-size:12px; color:var(--muted); margin-top:2px;">Pilih data mana yang ingin di-nol-kan (0):</p>
+
+      <button class="reset-opt-btn" onclick="eksekusiResetHarian()">
+        <strong style="color:var(--amber);">1. Reset Omset, Penjualan & Uang Cash (Harian)</strong>
+        <span>Omset, terjual & nominal uang cash jadi 0. Sisa stok Gudang & Etalase tetap tersimpan untuk besok.</span>
+      </button>
+
+      <button class="reset-opt-btn" onclick="eksekusiResetSemua()">
+        <strong style="color:var(--red);">2. Reset SEMUA Stok, Omset & Uang Cash ke 0</strong>
+        <span>Seluruh stok Gudang, Etalase, Ketengan, Omset & nominal uang cash di-nol-kan (0) semua.</span>
+      </button>
+
+      <button class="btn-edit" style="width:100%; margin-top:12px;" onclick="tutupModalReset()">Batal</button>
+    </div>
+  </div>
+
+  <!-- Modal Cadangan Copy WA -->
+  <div class="modal-bg" id="waModal">
+    <div class="modal-box">
+      <strong style="font-size:14px;">Salin Laporan WhatsApp</strong>
+      <p style="font-size:12px; color:var(--muted); margin-top:2px;">Teks siap dikirim ke WhatsApp Anda:</p>
+      <textarea id="waText" readonly></textarea>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-copy" style="flex:1" onclick="manualCopy()">Salin Teks</button>
+        <button class="btn-edit" onclick="document.getElementById('waModal').classList.remove('show')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'rekap_rokok_gudang_etalase_v7';
+  const CASH_KEY = 'rekap_rokok_cash_simple_v7';
+  let currentFilter = 'all';
+
+  const defaultData = [
+    { id: 1,  nama: 'Sampoerna Prima',  modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 2,  nama: 'Sampoerna',        modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 3,  nama: 'Classmild',        modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 4,  nama: 'Intra',            modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 5,  nama: '76 Mangga Royal',  modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 6,  nama: 'Garpit',           modalBks: 0, hargaBks: 0, hargaBtg: 3000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 7,  nama: 'Signature',        modalBks: 0, hargaBks: 0, hargaBtg: 3000, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 8,  nama: 'Magnum',           modalBks: 0, hargaBks: 0, hargaBtg: 2500, isi: 20, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 9,  nama: '76 Apel',          modalBks: 0, hargaBks: 0, hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 10, nama: 'Djarum Super',     modalBks: 0, hargaBks: 0, hargaBtg: 2500, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 11, nama: 'Samsu',            modalBks: 0, hargaBks: 0, hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 12, nama: 'Djarum Cokelat',   modalBks: 0, hargaBks: 0, hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
+    { id: 13, nama: 'Tenberry',         modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 }
+  ];
+
+  let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+  let cashFisik = parseInt(localStorage.getItem(CASH_KEY)) || 0;
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    render();
+  }
+
+  function formatRp(angka) {
+    const sign = angka < 0 ? '-Rp ' : 'Rp ';
+    return sign + Math.abs(Math.round(angka || 0)).toLocaleString('id-ID');
+  }
+
+  function setTanggal() {
+    const opsi = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+    document.getElementById('todayDate').innerText = new Date().toLocaleDateString('id-ID', opsi);
+  }
+
+  function getTotalOmsetWeb() {
+    return items.reduce((acc, item) => acc + (item.jualBks * item.hargaBks) + (item.jualBtg * item.hargaBtg), 0);
+  }
+
+  function updateCashData() {
+    cashFisik = Math.max(0, parseInt(document.getElementById('inCashFisik').value) || 0);
+    localStorage.setItem(CASH_KEY, cashFisik);
+    hitungCashSummary();
+  }
+
+  function hitungCashSummary() {
+    const targetOmset = getTotalOmsetWeb();
+    const selisih = cashFisik - targetOmset;
+    const rawInput = document.getElementById('inCashFisik').value;
+
+    document.getElementById('lblTargetOmset').innerText = `Omset Web: ${formatRp(targetOmset)}`;
+
+    const selisihEl = document.getElementById('lblSelisih');
+    const badgeEl = document.getElementById('cashStatusBadge');
+
+    if (rawInput === '' && cashFisik === 0) {
+      selisihEl.innerText = 'Selisih: Rp 0';
+      selisihEl.style.color = 'var(--muted)';
+      badgeEl.className = 'badge-status status-kosong';
+      badgeEl.innerText = 'Belum Diisi';
+    } else if (selisih === 0) {
+      selisihEl.innerText = 'Selisih: Rp 0';
+      selisihEl.style.color = 'var(--green)';
+      badgeEl.className = 'badge-status status-pas';
+      badgeEl.innerText = 'SESUAI / PAS';
+    } else if (selisih > 0) {
+      selisihEl.innerText = `Lebih: +${formatRp(selisih)}`;
+      selisihEl.style.color = 'var(--accent)';
+      badgeEl.className = 'badge-status status-lebih';
+      badgeEl.innerText = `TIDAK SESUAI (+${formatRp(selisih)})`;
+    } else {
+      selisihEl.innerText = `Kurang: ${formatRp(selisih)}`;
+      selisihEl.style.color = 'var(--red)';
+      badgeEl.className = 'badge-status status-kurang';
+      badgeEl.innerText = `TIDAK SESUAI (${formatRp(selisih)})`;
+    }
+
+    return { cashFisik, targetOmset, selisih };
+  }
+
+  function setFilter(mode) {
+    currentFilter = mode;
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('btn-' + mode).classList.add('active');
+    render();
+  }
+
+  function toggleAddForm() {
+    document.getElementById('addForm').classList.toggle('show');
+  }
+
+  function tambahProduk() {
+    const nama = document.getElementById('inNama').value.trim();
+    const modalBks = parseInt(document.getElementById('inModalBks').value) || 0;
+    const isi = parseInt(document.getElementById('inIsi').value) || 16;
+    const hargaBks = parseInt(document.getElementById('inHargaBks').value) || 0;
+    const hargaBtg = parseInt(document.getElementById('inHargaBtg').value) || 0;
+    const stokGudang = parseInt(document.getElementById('inStokGudang').value) || 0;
+    const etalaseBks = parseInt(document.getElementById('inStokEtalase').value) || 0;
+
+    if (!nama) {
+      alert('Isi nama rokok terlebih dahulu.');
+      return;
+    }
+
+    items.push({
+      id: Date.now(),
+      nama, modalBks, hargaBks, hargaBtg, isi,
+      stokGudang, etalaseBks, etalaseBtg: 0,
+      jualBks: 0, jualBtg: 0
+    });
+
+    ['inNama', 'inModalBks', 'inHargaBks', 'inHargaBtg', 'inStokGudang', 'inStokEtalase'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    toggleAddForm();
+    saveData();
+  }
+
+  function pindahKeEtalase(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    if (item.stokGudang <= 0) {
+      alert('Stok di gudang kosong!');
+      return;
+    }
+    item.stokGudang -= 1;
+    item.etalaseBks += 1;
+    saveData();
+  }
+
+  function jualBungkus(id, jumlah) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    if (jumlah > 0) {
+      if (item.hargaBks <= 0) {
+        alert(`Harga Jual / Bungkus untuk ${item.nama} masih Rp 0! Silakan klik tombol "Harga" dulu agar omset terhitung.`);
+        return;
+      }
+      if (item.etalaseBks <= 0) {
+        alert('Stok bungkus di etalase habis! Pindahkan dari gudang dulu atau isi stok.');
+        return;
+      }
+    }
+    if (jumlah < 0 && item.jualBks <= 0) return;
+
+    item.etalaseBks -= jumlah;
+    item.jualBks += jumlah;
+    saveData();
+  }
+
+  function jualBatang(id, jumlah) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+
+    if (jumlah > 0) {
+      if (item.etalaseBtg <= 0) {
+        if (item.etalaseBks <= 0) {
+          alert('Stok di etalase habis! Pindahkan dari gudang dulu.');
+          return;
+        }
+        item.etalaseBks -= 1;
+        item.etalaseBtg += item.isi;
+      }
+      item.etalaseBtg -= 1;
+      item.jualBtg += 1;
+    } else if (jumlah < 0) {
+      if (item.jualBtg <= 0) return;
+      item.etalaseBtg += 1;
+      item.jualBtg -= 1;
+      if (item.etalaseBtg >= item.isi) {
+        item.etalaseBtg -= item.isi;
+        item.etalaseBks += 1;
+      }
+    }
+    saveData();
+  }
+
+  function editHargaCepat(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+
+    const mBks = prompt(`[${item.nama}] Harga MODAL / Bungkus (Rp):`, item.modalBks);
+    if (mBks === null) return;
+    const jBks = prompt(`[${item.nama}] Harga JUAL / Bungkus (Rp):`, item.hargaBks);
+    if (jBks === null) return;
+
+    item.modalBks = Math.max(0, parseInt(mBks) || 0);
+    item.hargaBks = Math.max(0, parseInt(jBks) || 0);
+
+    if (item.hargaBtg > 0) {
+      const jBtg = prompt(`[${item.nama}] Harga JUAL Ketengan / Batang (Rp):`, item.hargaBtg);
+      if (jBtg !== null) item.hargaBtg = Math.max(0, parseInt(jBtg) || 0);
+    }
+    saveData();
+  }
+
+  function editStokCepat(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    const gBks = prompt(`Stok GUDANG (Bungkus) [${item.nama}]:`, item.stokGudang);
+    if (gBks === null) return;
+    const eBks = prompt(`Stok ETALASE (Bungkus) [${item.nama}]:`, item.etalaseBks);
+    if (eBks === null) return;
+
+    item.stokGudang = Math.max(0, parseInt(gBks) || 0);
+    item.etalaseBks = Math.max(0, parseInt(eBks) || 0);
+
+    if (item.hargaBtg > 0) {
+      const eBtg = prompt(`Stok ETALASE Ketengan (Batang) [${item.nama}]:`, item.etalaseBtg);
+      if (eBtg !== null) item.etalaseBtg = Math.max(0, parseInt(eBtg) || 0);
+    }
+    saveData();
+  }
+
+  function hapusProduk(id) {
+    if (confirm('Hapus merk rokok ini dari daftar?')) {
+      items = items.filter(i => i.id !== id);
+      saveData();
+    }
+  }
+
+  function bukaModalReset() {
+    document.getElementById('resetModal').classList.add('show');
+  }
+  function tutupModalReset() {
+    document.getElementById('resetModal').classList.remove('show');
+  }
+
+  function resetCashInput() {
+    cashFisik = 0;
+    localStorage.setItem(CASH_KEY, 0);
+    document.getElementById('inCashFisik').value = '';
+  }
+
+  function eksekusiResetHarian() {
+    items.forEach(item => {
+      item.jualBks = 0;
+      item.jualBtg = 0;
+    });
+    resetCashInput();
+    tutupModalReset();
+    saveData();
+  }
+
+  function eksekusiResetSemua() {
+    items.forEach(item => {
+      item.stokGudang = 0;
+      item.etalaseBks = 0;
+      item.etalaseBtg = 0;
+      item.jualBks = 0;
+      item.jualBtg = 0;
+    });
+    resetCashInput();
+    tutupModalReset();
+    saveData();
+  }
+
+  function generateTeksLaporan() {
+    let totalOmset = 0;
+    let totalModalTerjual = 0;
+    let totalModalGudang = 0;
+    let totalModalEtalase = 0;
+
+    let teks = `*REKAP HARIAN ROKOK & KASIR*\n`;
+    teks += `Tanggal: ${document.getElementById('todayDate').innerText}\n`;
+    teks += `--------------------------------\n`;
+
+    items.forEach(item => {
+      const omsetItem = (item.jualBks * item.hargaBks) + (item.jualBtg * item.hargaBtg);
+      const modalTerjualItem = (item.jualBks * item.modalBks) + ((item.jualBtg / item.isi) * item.modalBks);
+      const modalGudangItem = item.stokGudang * item.modalBks;
+      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / item.isi) * item.modalBks);
+
+      totalOmset += omsetItem;
+      totalModalTerjual += modalTerjualItem;
+      totalModalGudang += modalGudangItem;
+      totalModalEtalase += modalEtalaseItem;
+
+      teks += `*${item.nama}*\n`;
+      teks += `- Terjual: ${item.jualBks} bks, ${item.jualBtg} btg (${formatRp(omsetItem)})\n`;
+      teks += `- Gudang: ${item.stokGudang} bks (${formatRp(modalGudangItem)})\n`;
+      teks += `- Etalase: ${item.etalaseBks} bks, ${item.etalaseBtg} btg (${formatRp(modalEtalaseItem)})\n\n`;
+    });
+
+    const totalUntung = totalOmset - totalModalTerjual;
+    const totalModalSemua = totalModalGudang + totalModalEtalase;
+    const cash = hitungCashSummary();
+
+    teks += `--------------------------------\n`;
+    teks += `*OMSET WEB: ${formatRp(totalOmset)}*\n`;
+    teks += `*UANG CASH FISIK: ${formatRp(cash.cashFisik)}*\n`;
+    teks += `*STATUS KASIR: ${cash.selisih === 0 ? 'SESUAI / PAS' : 'SELISIH ' + formatRp(cash.selisih)}*\n`;
+    teks += `*ESTIMASI UNTUNG: ${formatRp(totalUntung)}*\n\n`;
+    teks += `Modal di Gudang: ${formatRp(totalModalGudang)}\n`;
+    teks += `Modal di Etalase: ${formatRp(totalModalEtalase)}\n`;
+    teks += `*TOTAL MODAL STOK: ${formatRp(totalModalSemua)}*`;
+
+    return teks;
+  }
+
+  function fallbackCopyText(text) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    textArea.style.left = "-9999px";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    let berhasil = false;
+    try {
+      berhasil = document.execCommand('copy');
+    } catch (err) {
+      berhasil = false;
+    }
+    document.body.removeChild(textArea);
+    return berhasil;
+  }
+
+  function copyLaporan() {
+    const teks = generateTeksLaporan();
+    document.getElementById('waText').value = teks;
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(teks).then(() => {
+        alert('Laporan WA berhasil disalin! Silakan paste di WhatsApp.');
+      }).catch(() => {
+        if (fallbackCopyText(teks)) {
+          alert('Laporan WA berhasil disalin! Silakan paste di WhatsApp.');
+        } else {
+          document.getElementById('waModal').classList.add('show');
+        }
+      });
+    } else {
+      if (fallbackCopyText(teks)) {
+        alert('Laporan WA berhasil disalin! Silakan paste di WhatsApp.');
+      } else {
+        document.getElementById('waModal').classList.add('show');
+      }
+    }
+  }
+
+  function manualCopy() {
+    const el = document.getElementById('waText');
+    el.select();
+    el.setSelectionRange(0, 99999);
+    document.execCommand('copy');
+    alert('Teks tersalin!');
+    document.getElementById('waModal').classList.remove('show');
+  }
+
+  function render() {
+    const listEl = document.getElementById('productList');
+    listEl.innerHTML = '';
+
+    let totalOmset = 0;
+    let totalModalTerjual = 0;
+    let totalJualBks = 0;
+    let totalJualBtg = 0;
+    let totalGudangBks = 0;
+    let totalEtalaseBks = 0;
+    let totalEtalaseBtg = 0;
+    let totalModalGudang = 0;
+    let totalModalEtalase = 0;
+
+    items.forEach(item => {
+      const omsetItem = (item.jualBks * item.hargaBks) + (item.jualBtg * item.hargaBtg);
+      const modalTerjualItem = (item.jualBks * item.modalBks) + ((item.jualBtg / item.isi) * item.modalBks);
+      const modalGudangItem = item.stokGudang * item.modalBks;
+      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / item.isi) * item.modalBks);
+
+      totalOmset += omsetItem;
+      totalModalTerjual += modalTerjualItem;
+      totalJualBks += item.jualBks;
+      totalJualBtg += item.jualBtg;
+      totalGudangBks += item.stokGudang;
+      totalEtalaseBks += item.etalaseBks;
+      totalEtalaseBtg += item.etalaseBtg;
+      totalModalGudang += modalGudangItem;
+      totalModalEtalase += modalEtalaseItem;
+    });
+
+    const filteredItems = items.filter(item => {
+      if (currentFilter === 'bungkusan') return item.hargaBtg <= 0;
+      if (currentFilter === 'ketengan') return item.hargaBtg > 0;
+      return true;
+    });
+
+    filteredItems.forEach(item => {
+      const omsetItem = (item.jualBks * item.hargaBks) + (item.jualBtg * item.hargaBtg);
+      const modalGudangItem = item.stokGudang * item.modalBks;
+      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / item.isi) * item.modalBks);
+
+      const infoEcer = item.hargaBtg > 0
+        ? `Ketengan ${formatRp(item.hargaBtg)}/btg`
+        : `Bungkusan saja`;
+
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="item-top">
+          <div>
+            <div class="item-name">${item.nama}</div>
+            <div class="item-price">
+              Modal: <strong>${formatRp(item.modalBks)}</strong> • 
+              Jual Bks: <strong style="color:${item.hargaBks > 0 ? 'var(--green)' : 'var(--red)'}">${formatRp(item.hargaBks)}</strong> • 
+              ${infoEcer}
+            </div>
+          </div>
+          <button class="btn-del" onclick="hapusProduk(${item.id})">Hapus</button>
+        </div>
+
+        <div class="stock-grid">
+          <div class="stock-box">
+            <span>Gudang</span>
+            <strong class="c-gudang">${item.stokGudang} bks</strong>
+            <small>${formatRp(modalGudangItem)}</small>
+          </div>
+          <div class="stock-box">
+            <span>Etalase</span>
+            <strong class="c-etalase">${item.etalaseBks} bks | ${item.etalaseBtg} btg</strong>
+            <small>${formatRp(modalEtalaseItem)}</small>
+          </div>
+          <div class="stock-box">
+            <span>Terjual & Omset</span>
+            <strong class="c-omset">${formatRp(omsetItem)}</strong>
+            <small>${item.jualBks} bks | ${item.jualBtg} btg</small>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn-move" onclick="pindahKeEtalase(${item.id})" title="Pindah 1 bungkus dari Gudang ke Etalase">Gudang → Etalase</button>
+          <button class="btn-sell" onclick="jualBungkus(${item.id}, 1)">+1 Bks</button>
+          <button class="btn-undo" onclick="jualBungkus(${item.id}, -1)" title="Batal / Kurangi 1 Bks">-1</button>
+          ${item.hargaBtg > 0 ? `
+            <button class="btn-sell" onclick="jualBatang(${item.id}, 1)">+1 Btg</button>
+            <button class="btn-undo" onclick="jualBatang(${item.id}, -1)" title="Batal / Kurangi 1 Btg">-1</button>
+          ` : ''}
+          <button class="btn-quick-harga" onclick="editHargaCepat(${item.id})">Harga</button>
+          <button class="btn-quick-stok" onclick="editStokCepat(${item.id})">Stok</button>
+        </div>
+      `;
+      listEl.appendChild(card);
+    });
+
+    const totalUntung = totalOmset - totalModalTerjual;
+    const totalModalSemua = totalModalGudang + totalModalEtalase;
+
+    document.getElementById('totalOmset').innerText = formatRp(totalOmset);
+    document.getElementById('totalTerjualText').innerText = `${totalJualBks} Bks | ${totalJualBtg} Btg`;
+
+    document.getElementById('totalUntung').innerText = formatRp(totalUntung);
+    document.getElementById('modalTerjualText').innerText = `Modal Terjual: ${formatRp(totalModalTerjual)}`;
+
+    document.getElementById('modalTotal').innerText = formatRp(totalModalSemua);
+    document.getElementById('fisikTotalText').innerText = `${totalGudangBks + totalEtalaseBks} Bks | ${totalEtalaseBtg} Btg`;
+
+    document.getElementById('modalGudang').innerText = formatRp(totalModalGudang);
+    document.getElementById('fisikGudangText').innerText = `${totalGudangBks} Bungkus`;
+
+    document.getElementById('modalEtalase').innerText = formatRp(totalModalEtalase);
+    document.getElementById('fisikEtalaseText').innerText = `${totalEtalaseBks} Bks | ${totalEtalaseBtg} Btg`;
+
+    if (cashFisik > 0) {
+      document.getElementById('inCashFisik').value = cashFisik;
+    }
+    hitungCashSummary();
+  }
+
+  setTanggal();
+  render();
+</script>
+</body>
+</html>
