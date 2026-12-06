@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kontrol Gudang, Etalase, Omset & Uang Fisik</title>
+<title>Kontrol Rokok & Hitung Kembalian</title>
 <style>
   :root {
     --bg: #f1f5f9;
@@ -21,10 +21,17 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); padding: 12px; max-width: 760px; margin: auto; padding-bottom: 85px; }
 
-  /* Header */
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  /* Header & Navigasi Halaman */
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .header h1 { font-size: 16px; font-weight: 800; color: var(--primary); }
   .date-badge { font-size: 11px; color: var(--muted); background: #e2e8f0; padding: 4px 8px; border-radius: 6px; font-weight: 600; }
+
+  .nav-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; background: #cbd5e1; padding: 4px; border-radius: 10px; }
+  .nav-btn { background: transparent; color: var(--primary); padding: 9px 8px; border-radius: 7px; font-size: 12px; font-weight: 800; border: none; cursor: pointer; }
+  .nav-btn.active { background: var(--primary); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+  .page-section { display: none; }
+  .page-section.active { display: block; }
 
   /* Summary Cards */
   .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
@@ -64,9 +71,15 @@
   .btn-reset-day { background: var(--amber); color: #fff; }
 
   /* Filter Tabs */
-  .filter-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 10px; }
+  .filter-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; background: #e2e8f0; padding: 4px; border-radius: 10px; }
   .filter-btn { background: transparent; color: var(--muted); padding: 8px 6px; border-radius: 7px; font-size: 12px; font-weight: 700; }
   .filter-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  /* Search Input */
+  .search-wrap { display: flex; align-items: center; background: var(--card); border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 7px 10px; margin-bottom: 12px; gap: 6px; }
+  .search-wrap input { flex: 1; border: none; background: transparent; font-size: 13px; font-weight: 600; color: var(--primary); outline: none; }
+  .btn-clear-search { background: #e2e8f0; color: var(--muted); padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; display: none; }
+  .btn-clear-search.show { display: inline-block; }
 
   /* Form Tambah Produk */
   .add-box { background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; display: none; }
@@ -94,12 +107,47 @@
 
   /* Controls */
   .controls { display: flex; gap: 5px; flex-wrap: wrap; }
-  .btn-sell { flex: 1; min-width: 62px; background: #eff6ff; color: var(--accent); border: 1px solid #bfdbfe; padding: 7px 6px; }
+  .btn-sell { flex: 1; min-width: 58px; background: #eff6ff; color: var(--accent); border: 1px solid #bfdbfe; padding: 7px 6px; }
+  .btn-half { flex: 1; min-width: 58px; background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; padding: 7px 6px; }
   .btn-move { background: #f3e8ff; color: var(--purple); border: 1px solid #ddd6fe; padding: 7px 8px; }
-  .btn-undo { background: #fee2e2; color: var(--red); padding: 7px 8px; }
+  .btn-undo { background: #fee2e2; color: var(--red); padding: 7px 7px; }
   .btn-quick-harga { background: #ecfdf5; color: var(--green); border: 1px solid #bbf7d0; padding: 7px 8px; }
   .btn-quick-stok { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; padding: 7px 8px; }
   .btn-edit { background: #f1f5f9; color: var(--primary); border: 1px solid #cbd5e1; padding: 7px 8px; }
+
+  /* HALAMAN 2: HITUNG KEMBALIAN & TOTAL BELANJA CEPAT */
+  .calc-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .calc-title { font-size: 15px; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+  .calc-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; display: block; text-transform: uppercase; }
+  .calc-input-wrap { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 8px 12px; margin-bottom: 10px; }
+  .calc-input-wrap span { font-size: 15px; font-weight: 800; color: var(--muted); }
+  .calc-input-wrap input { width: 100%; border: none; background: transparent; font-size: 19px; font-weight: 800; color: var(--primary); outline: none; }
+
+  .res-banner { background: var(--primary); color: #fff; border-radius: 10px; padding: 14px; text-align: center; margin-bottom: 10px; }
+  .res-banner-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8; font-weight: 700; }
+  .res-banner-val { font-size: 28px; font-weight: 900; margin-top: 3px; color: #4ade80; }
+  .res-banner-val.kurang { color: #fca5a5; }
+
+  .adder-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .adder-input { flex: 1; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 16px; font-weight: 800; background: #f8fafc; outline: none; }
+  .btn-plus-item { background: var(--accent); color: #fff; padding: 10px 14px; font-size: 13px; border-radius: 9px; }
+
+  .mult-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .btn-mult { flex: 1; background: #eff6ff; color: var(--accent); border: 1px solid #bfdbfe; padding: 7px; font-size: 12px; }
+
+  .item-list-calc { background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 8px; max-height: 200px; overflow-y: auto; margin-bottom: 10px; }
+  .calc-line { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px dashed #cbd5e1; font-size: 13px; font-weight: 700; }
+  .calc-line:last-child { border-bottom: none; }
+  .calc-line small { color: var(--muted); font-weight: 600; font-size: 11px; margin-left: 4px; }
+  .btn-del-line { background: #fee2e2; color: var(--red); padding: 3px 8px; border-radius: 6px; font-size: 11px; }
+
+  .subtotal-bar { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px; border-radius: 9px; margin-bottom: 8px; }
+  .subtotal-bar span { font-size: 12px; font-weight: 700; color: var(--primary); }
+  .subtotal-bar strong { font-size: 17px; font-weight: 900; color: var(--accent); }
+
+  .calc-footer-btns { display: grid; grid-template-columns: 2fr 1fr; gap: 6px; }
+  .btn-use-total { background: var(--green); color: #fff; padding: 10px; font-size: 13px; }
+  .btn-clear-calc { background: #fee2e2; color: var(--red); padding: 10px; font-size: 13px; }
 
   /* Modal Umum (WA & Reset) */
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99; }
@@ -114,115 +162,200 @@
 <body>
 
   <div class="header">
-    <h1>Kontrol Gudang, Etalase & Omset</h1>
+    <h1>Kontrol Rokok & Kasir</h1>
     <div class="date-badge" id="todayDate"></div>
   </div>
 
-  <!-- Ringkasan Omset, Untung & Modal -->
-  <div class="summary-grid">
-    <div class="stat-card omset">
-      <div class="stat-label">OMSET HARI INI (WEB)</div>
-      <div class="stat-value" id="totalOmset">Rp 0</div>
-      <div class="stat-sub" id="totalTerjualText">0 Bks | 0 Btg</div>
-    </div>
-
-    <div class="stat-card untung">
-      <div class="stat-label">ESTIMASI UNTUNG</div>
-      <div class="stat-value" id="totalUntung">Rp 0</div>
-      <div class="stat-sub" id="modalTerjualText">Modal Terjual: Rp 0</div>
-    </div>
-
-    <div class="stat-card total-modal">
-      <div>
-        <div class="stat-label">TOTAL MODAL STOK (GUDANG + ETALASE)</div>
-        <div class="stat-value" id="modalTotal">Rp 0</div>
-      </div>
-      <div style="text-align: right;">
-        <div class="stat-label">Total Fisik</div>
-        <div class="stat-sub" id="fisikTotalText" style="color:var(--primary); font-weight:700;">0 Bks | 0 Btg</div>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Modal di Gudang</div>
-      <div class="stat-value sm" style="color:var(--purple)" id="modalGudang">Rp 0</div>
-      <div class="stat-sub" id="fisikGudangText">0 Bungkus</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Modal di Etalase</div>
-      <div class="stat-value sm" style="color:var(--accent)" id="modalEtalase">Rp 0</div>
-      <div class="stat-sub" id="fisikEtalaseText">0 Bks | 0 Btg</div>
-    </div>
+  <!-- Navigasi Pindah Halaman -->
+  <div class="nav-tabs">
+    <button class="nav-btn active" id="nav-stok" onclick="switchPage('stok')">Stok & Omset</button>
+    <button class="nav-btn" id="nav-kembalian" onclick="switchPage('kembalian')">Hitung Kembalian</button>
   </div>
 
-  <!-- Cek Uang Cash Fisik (Input Nominal Langsung) -->
-  <div class="cash-box">
-    <div class="cash-top">
-      <span class="cash-title">Uang Cash Fisik</span>
-      <span class="badge-status status-kosong" id="cashStatusBadge">Belum Diisi</span>
-    </div>
-    <div class="cash-input-wrap">
-      <span>Rp</span>
-      <input type="number" id="inCashFisik" placeholder="Masukkan total uang cash..." oninput="updateCashData()">
-    </div>
-    <div class="cash-info">
-      <span id="lblTargetOmset">Omset Web: Rp 0</span>
-      <span id="lblSelisih">Selisih: Rp 0</span>
-    </div>
-  </div>
+  <!-- ========================================================= -->
+  <!-- HALAMAN 1: STOK, OMSET & CEK UANG FISIK                   -->
+  <!-- ========================================================= -->
+  <div class="page-section active" id="page-stok">
 
-  <!-- Tombol Aksi -->
-  <div class="actions">
-    <button class="btn-add" onclick="toggleAddForm()">+ Tambah Merk</button>
-    <button class="btn-copy" onclick="copyLaporan()">Salin Laporan WA</button>
-    <button class="btn-reset-day" onclick="bukaModalReset()">Reset Data</button>
-  </div>
+    <!-- Ringkasan Omset, Untung & Modal -->
+    <div class="summary-grid">
+      <div class="stat-card omset">
+        <div class="stat-label">OMSET HARI INI (WEB)</div>
+        <div class="stat-value" id="totalOmset">Rp 0</div>
+        <div class="stat-sub" id="totalTerjualText">0 Bks | 0 1/2 | 0 Btg</div>
+      </div>
 
-  <!-- Filter Jenis Rokok -->
-  <div class="filter-bar">
-    <button class="filter-btn active" id="btn-all" onclick="setFilter('all')">Semua</button>
-    <button class="filter-btn" id="btn-bungkusan" onclick="setFilter('bungkusan')">Bungkusan</button>
-    <button class="filter-btn" id="btn-ketengan" onclick="setFilter('ketengan')">Ketengan / Eceran</button>
-  </div>
+      <div class="stat-card untung">
+        <div class="stat-label">ESTIMASI UNTUNG</div>
+        <div class="stat-value" id="totalUntung">Rp 0</div>
+        <div class="stat-sub" id="modalTerjualText">Modal Terjual: Rp 0</div>
+      </div>
 
-  <!-- Form Tambah Merk -->
-  <div class="add-box" id="addForm">
-    <div class="form-grid">
-      <div class="form-group full">
-        <label>Nama Rokok</label>
-        <input type="text" id="inNama" placeholder="Contoh: Surya 16">
+      <div class="stat-card total-modal">
+        <div>
+          <div class="stat-label">TOTAL MODAL STOK (GUDANG + ETALASE)</div>
+          <div class="stat-value" id="modalTotal">Rp 0</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="stat-label">Total Fisik</div>
+          <div class="stat-sub" id="fisikTotalText" style="color:var(--primary); font-weight:700;">0 Bks | 0 Btg</div>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Harga Modal / Bks (Rp)</label>
-        <input type="number" id="inModalBks" placeholder="Contoh: 32500">
+
+      <div class="stat-card">
+        <div class="stat-label">Modal di Gudang</div>
+        <div class="stat-value sm" style="color:var(--purple)" id="modalGudang">Rp 0</div>
+        <div class="stat-sub" id="fisikGudangText">0 Bungkus</div>
       </div>
-      <div class="form-group">
-        <label>Isi per Bungkus (Btg)</label>
-        <input type="number" id="inIsi" value="16">
-      </div>
-      <div class="form-group">
-        <label>Harga Jual / Bks (Rp)</label>
-        <input type="number" id="inHargaBks" placeholder="Contoh: 35000">
-      </div>
-      <div class="form-group">
-        <label>Harga Jual / Btg (Rp, 0 jika tidak diecer)</label>
-        <input type="number" id="inHargaBtg" placeholder="Contoh: 2500 atau 0">
-      </div>
-      <div class="form-group">
-        <label>Stok Awal Gudang (Bks)</label>
-        <input type="number" id="inStokGudang" placeholder="0">
-      </div>
-      <div class="form-group">
-        <label>Stok Awal Etalase (Bks)</label>
-        <input type="number" id="inStokEtalase" placeholder="0">
+
+      <div class="stat-card">
+        <div class="stat-label">Modal di Etalase</div>
+        <div class="stat-value sm" style="color:var(--accent)" id="modalEtalase">Rp 0</div>
+        <div class="stat-sub" id="fisikEtalaseText">0 Bks | 0 Btg</div>
       </div>
     </div>
-    <button class="btn-add" style="width:100%" onclick="tambahProduk()">Simpan Produk</button>
+
+    <!-- Cek Uang Cash Fisik -->
+    <div class="cash-box">
+      <div class="cash-top">
+        <span class="cash-title">Uang Cash Fisik</span>
+        <span class="badge-status status-kosong" id="cashStatusBadge">Belum Diisi</span>
+      </div>
+      <div class="cash-input-wrap">
+        <span>Rp</span>
+        <input type="number" id="inCashFisik" placeholder="Masukkan total uang cash..." oninput="updateCashData()">
+      </div>
+      <div class="cash-info">
+        <span id="lblTargetOmset">Omset Web: Rp 0</span>
+        <span id="lblSelisih">Selisih: Rp 0</span>
+      </div>
+    </div>
+
+    <!-- Tombol Aksi -->
+    <div class="actions">
+      <button class="btn-add" onclick="toggleAddForm()">+ Tambah Merk</button>
+      <button class="btn-copy" onclick="copyLaporan()">Salin Laporan WA</button>
+      <button class="btn-reset-day" onclick="bukaModalReset()">Reset Data</button>
+    </div>
+
+    <!-- Filter Jenis Rokok -->
+    <div class="filter-bar">
+      <button class="filter-btn active" id="btn-all" onclick="setFilter('all')">Semua</button>
+      <button class="filter-btn" id="btn-bungkusan" onclick="setFilter('bungkusan')">Bungkusan</button>
+      <button class="filter-btn" id="btn-ketengan" onclick="setFilter('ketengan')">Ketengan / Eceran</button>
+    </div>
+
+    <!-- Kolom Cari Nama Produk -->
+    <div class="search-wrap">
+      <input type="text" id="inSearch" placeholder="Ketik nama rokok untuk mencari..." oninput="handleSearch()">
+      <button class="btn-clear-search" id="btnClearSearch" onclick="clearSearch()">×</button>
+    </div>
+
+    <!-- Form Tambah Merk -->
+    <div class="add-box" id="addForm">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nama Rokok</label>
+          <input type="text" id="inNama" placeholder="Contoh: Surya 16">
+        </div>
+        <div class="form-group">
+          <label>Harga Modal / Bks (Rp)</label>
+          <input type="number" id="inModalBks" placeholder="Contoh: 32500">
+        </div>
+        <div class="form-group">
+          <label>Isi per Bungkus (Btg)</label>
+          <input type="number" id="inIsi" value="16">
+        </div>
+        <div class="form-group">
+          <label>Harga Jual / Bks (Rp)</label>
+          <input type="number" id="inHargaBks" placeholder="Contoh: 35000">
+        </div>
+        <div class="form-group">
+          <label>Harga Jual 1/2 Bks (Rp, khusus ketengan)</label>
+          <input type="number" id="inHargaSetengah" placeholder="Contoh: 18000 atau 0">
+        </div>
+        <div class="form-group">
+          <label>Harga Jual / Btg (Rp, 0 jika tidak diecer)</label>
+          <input type="number" id="inHargaBtg" placeholder="Contoh: 2500 atau 0">
+        </div>
+        <div class="form-group">
+          <label>Stok Awal Gudang (Bks)</label>
+          <input type="number" id="inStokGudang" placeholder="0">
+        </div>
+        <div class="form-group full">
+          <label>Stok Awal Etalase (Bks)</label>
+          <input type="number" id="inStokEtalase" placeholder="0">
+        </div>
+      </div>
+      <button class="btn-add" style="width:100%" onclick="tambahProduk()">Simpan Produk</button>
+    </div>
+
+    <!-- Daftar Produk -->
+    <div id="productList"></div>
   </div>
 
-  <!-- Daftar Produk -->
-  <div id="productList"></div>
+  <!-- ========================================================= -->
+  <!-- HALAMAN 2: HITUNG KEMBALIAN & TOTAL BELANJA CEPAT         -->
+  <!-- ========================================================= -->
+  <div class="page-section" id="page-kembalian">
+
+    <!-- Bagian 1: Hitung Kembalian -->
+    <div class="calc-card">
+      <div class="calc-title">Hitung Kembalian</div>
+
+      <label class="calc-label">Total Belanja</label>
+      <div class="calc-input-wrap">
+        <span>Rp</span>
+        <input type="number" id="inTotalBelanja" placeholder="0" oninput="hitungKembalian()">
+      </div>
+
+      <label class="calc-label">Uang Diterima</label>
+      <div class="calc-input-wrap">
+        <span>Rp</span>
+        <input type="number" id="inUangBayar" placeholder="0" oninput="hitungKembalian()">
+      </div>
+
+      <div class="res-banner">
+        <div class="res-banner-label" id="resKembalianLabel">KEMBALIAN</div>
+        <div class="res-banner-val" id="resKembalianVal">Rp 0</div>
+      </div>
+
+      <button class="btn-clear-calc" style="width:100%" onclick="resetKembalian()">Kosongkan Hitungan Kembalian</button>
+    </div>
+
+    <!-- Bagian 2: Daftar Penjumlahan Belanja Cepat -->
+    <div class="calc-card">
+      <div class="calc-title">Totalin Belanja Banyak Item</div>
+      <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">Ketik harga item lalu klik <b>+ Tambah</b> (bisa dikali langsung pakai tombol ×2, ×3, ×4):</p>
+
+      <div class="adder-row">
+        <input type="number" class="adder-input" id="inHargaItem" placeholder="Ketik harga (misal: 35000)" onkeydown="if(event.key==='Enter') tambahItemHitung(1)">
+        <button class="btn-plus-item" onclick="tambahItemHitung(1)">+ Tambah</button>
+      </div>
+
+      <div class="mult-row">
+        <button class="btn-mult" onclick="tambahItemHitung(2)">+ ×2</button>
+        <button class="btn-mult" onclick="tambahItemHitung(3)">+ ×3</button>
+        <button class="btn-mult" onclick="tambahItemHitung(4)">+ ×4</button>
+        <button class="btn-mult" onclick="tambahItemHitung(5)">+ ×5</button>
+      </div>
+
+      <div class="item-list-calc" id="calcItemList">
+        <div style="text-align:center; font-size:12px; color:var(--muted); padding:14px 0;">Belum ada item ditambahkan</div>
+      </div>
+
+      <div class="subtotal-bar">
+        <span>TOTAL SEMENTARA:</span>
+        <strong id="lblSubtotalBelanja">Rp 0</strong>
+      </div>
+
+      <div class="calc-footer-btns">
+        <button class="btn-use-total" onclick="kirimKeTotalBelanja()">Pakai Total Ini ↑</button>
+        <button class="btn-clear-calc" onclick="resetDaftarHitung()">Hapus Daftar</button>
+      </div>
+    </div>
+
+  </div>
 
   <!-- Modal Pilihan Reset -->
   <div class="modal-bg" id="resetModal">
@@ -258,28 +391,37 @@
   </div>
 
 <script>
-  const STORAGE_KEY = 'rekap_rokok_gudang_etalase_v7';
-  const CASH_KEY = 'rekap_rokok_cash_simple_v7';
+  const STORAGE_KEY = 'rekap_rokok_gudang_etalase_v9';
+  const CASH_KEY = 'rekap_rokok_cash_simple_v9';
   let currentFilter = 'all';
+  let searchQuery = '';
 
   const defaultData = [
-    { id: 1,  nama: 'Sampoerna Prima',  modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 2,  nama: 'Sampoerna',        modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 3,  nama: 'Classmild',        modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 4,  nama: 'Intra',            modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 5,  nama: '76 Mangga Royal',  modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 6,  nama: 'Garpit',           modalBks: 0, hargaBks: 0, hargaBtg: 3000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 7,  nama: 'Signature',        modalBks: 0, hargaBks: 0, hargaBtg: 3000, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 8,  nama: 'Magnum',           modalBks: 0, hargaBks: 0, hargaBtg: 2500, isi: 20, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 9,  nama: '76 Apel',          modalBks: 0, hargaBks: 0, hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 10, nama: 'Djarum Super',     modalBks: 0, hargaBks: 0, hargaBtg: 2500, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 11, nama: 'Samsu',            modalBks: 0, hargaBks: 0, hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 12, nama: 'Djarum Cokelat',   modalBks: 0, hargaBks: 0, hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 },
-    { id: 13, nama: 'Tenberry',         modalBks: 0, hargaBks: 0, hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualBtg: 0 }
+    { id: 1,  nama: 'Sampoerna Prima',  modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 2,  nama: 'Sampoerna',        modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 3,  nama: 'Classmild',        modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 4,  nama: 'Intra',            modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 5,  nama: '76 Mangga Royal',  modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 6,  nama: 'Garpit',           modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 3000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 7,  nama: 'Signature',        modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 3000, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 8,  nama: 'Magnum',           modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2500, isi: 20, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 9,  nama: '76 Apel',          modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 10, nama: 'Djarum Super',     modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2500, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 11, nama: 'Samsu',            modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 12, nama: 'Djarum Cokelat',   modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 13, nama: 'Tenberry',         modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 }
   ];
 
   let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
   let cashFisik = parseInt(localStorage.getItem(CASH_KEY)) || 0;
+
+  // Navigasi Halaman
+  function switchPage(page) {
+    document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.getElementById('nav-' + page).classList.add('active');
+  }
 
   function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -291,13 +433,24 @@
     return sign + Math.abs(Math.round(angka || 0)).toLocaleString('id-ID');
   }
 
+  function hitungOmsetItem(item) {
+    return (item.jualBks * (item.hargaBks || 0)) +
+           (item.jualSetengah * (item.hargaSetengah || 0)) +
+           (item.jualBtg * (item.hargaBtg || 0));
+  }
+
+  function hitungModalTerjualItem(item) {
+    const bksTerpakai = item.jualBks + (item.jualSetengah * 0.5) + (item.jualBtg / (item.isi || 16));
+    return bksTerpakai * (item.modalBks || 0);
+  }
+
   function setTanggal() {
     const opsi = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
     document.getElementById('todayDate').innerText = new Date().toLocaleDateString('id-ID', opsi);
   }
 
   function getTotalOmsetWeb() {
-    return items.reduce((acc, item) => acc + (item.jualBks * item.hargaBks) + (item.jualBtg * item.hargaBtg), 0);
+    return items.reduce((acc, item) => acc + hitungOmsetItem(item), 0);
   }
 
   function updateCashData() {
@@ -348,6 +501,25 @@
     render();
   }
 
+  function handleSearch() {
+    const input = document.getElementById('inSearch');
+    searchQuery = input.value.trim().toLowerCase();
+    const btnClear = document.getElementById('btnClearSearch');
+    if (searchQuery.length > 0) {
+      btnClear.classList.add('show');
+    } else {
+      btnClear.classList.remove('show');
+    }
+    render();
+  }
+
+  function clearSearch() {
+    document.getElementById('inSearch').value = '';
+    searchQuery = '';
+    document.getElementById('btnClearSearch').classList.remove('show');
+    render();
+  }
+
   function toggleAddForm() {
     document.getElementById('addForm').classList.toggle('show');
   }
@@ -357,6 +529,7 @@
     const modalBks = parseInt(document.getElementById('inModalBks').value) || 0;
     const isi = parseInt(document.getElementById('inIsi').value) || 16;
     const hargaBks = parseInt(document.getElementById('inHargaBks').value) || 0;
+    const hargaSetengah = parseInt(document.getElementById('inHargaSetengah').value) || 0;
     const hargaBtg = parseInt(document.getElementById('inHargaBtg').value) || 0;
     const stokGudang = parseInt(document.getElementById('inStokGudang').value) || 0;
     const etalaseBks = parseInt(document.getElementById('inStokEtalase').value) || 0;
@@ -368,12 +541,14 @@
 
     items.push({
       id: Date.now(),
-      nama, modalBks, hargaBks, hargaBtg, isi,
+      nama, modalBks, hargaBks,
+      hargaSetengah: hargaBtg > 0 ? hargaSetengah : 0,
+      hargaBtg, isi,
       stokGudang, etalaseBks, etalaseBtg: 0,
-      jualBks: 0, jualBtg: 0
+      jualBks: 0, jualSetengah: 0, jualBtg: 0
     });
 
-    ['inNama', 'inModalBks', 'inHargaBks', 'inHargaBtg', 'inStokGudang', 'inStokEtalase'].forEach(id => {
+    ['inNama', 'inModalBks', 'inHargaBks', 'inHargaSetengah', 'inHargaBtg', 'inStokGudang', 'inStokEtalase'].forEach(id => {
       document.getElementById(id).value = '';
     });
     toggleAddForm();
@@ -397,7 +572,7 @@
     if (!item) return;
     if (jumlah > 0) {
       if (item.hargaBks <= 0) {
-        alert(`Harga Jual / Bungkus untuk ${item.nama} masih Rp 0! Silakan klik tombol "Harga" dulu agar omset terhitung.`);
+        alert(`Harga Jual / Bungkus untuk ${item.nama} masih Rp 0! Silakan klik tombol "Harga" dulu.`);
         return;
       }
       if (item.etalaseBks <= 0) {
@@ -412,9 +587,42 @@
     saveData();
   }
 
+  function jualSetengah(id, jumlah) {
+    const item = items.find(i => i.id === id);
+    if (!item || item.hargaBtg <= 0) return;
+
+    const btgSetengah = Math.ceil((item.isi || 16) / 2);
+
+    if (jumlah > 0) {
+      if (item.hargaSetengah <= 0) {
+        alert(`Harga Jual 1/2 Bungkus untuk ${item.nama} masih Rp 0! Silakan klik tombol "Harga" dulu.`);
+        return;
+      }
+      while (item.etalaseBtg < btgSetengah) {
+        if (item.etalaseBks <= 0) {
+          alert('Stok di etalase tidak cukup untuk 1/2 bungkus! Pindahkan dari gudang dulu.');
+          return;
+        }
+        item.etalaseBks -= 1;
+        item.etalaseBtg += (item.isi || 16);
+      }
+      item.etalaseBtg -= btgSetengah;
+      item.jualSetengah = (item.jualSetengah || 0) + 1;
+    } else if (jumlah < 0) {
+      if ((item.jualSetengah || 0) <= 0) return;
+      item.etalaseBtg += btgSetengah;
+      item.jualSetengah -= 1;
+      while (item.etalaseBtg >= (item.isi || 16)) {
+        item.etalaseBtg -= (item.isi || 16);
+        item.etalaseBks += 1;
+      }
+    }
+    saveData();
+  }
+
   function jualBatang(id, jumlah) {
     const item = items.find(i => i.id === id);
-    if (!item) return;
+    if (!item || item.hargaBtg <= 0) return;
 
     if (jumlah > 0) {
       if (item.etalaseBtg <= 0) {
@@ -423,7 +631,7 @@
           return;
         }
         item.etalaseBks -= 1;
-        item.etalaseBtg += item.isi;
+        item.etalaseBtg += (item.isi || 16);
       }
       item.etalaseBtg -= 1;
       item.jualBtg += 1;
@@ -431,8 +639,8 @@
       if (item.jualBtg <= 0) return;
       item.etalaseBtg += 1;
       item.jualBtg -= 1;
-      if (item.etalaseBtg >= item.isi) {
-        item.etalaseBtg -= item.isi;
+      if (item.etalaseBtg >= (item.isi || 16)) {
+        item.etalaseBtg -= (item.isi || 16);
         item.etalaseBks += 1;
       }
     }
@@ -452,8 +660,15 @@
     item.hargaBks = Math.max(0, parseInt(jBks) || 0);
 
     if (item.hargaBtg > 0) {
+      const saranSetengah = item.hargaSetengah || (item.hargaBks > 0 ? Math.round(item.hargaBks / 2) : 0);
+      const jSetengah = prompt(`[${item.nama}] Harga JUAL 1/2 Bungkus (Rp):`, saranSetengah);
+      if (jSetengah === null) return;
+      item.hargaSetengah = Math.max(0, parseInt(jSetengah) || 0);
+
       const jBtg = prompt(`[${item.nama}] Harga JUAL Ketengan / Batang (Rp):`, item.hargaBtg);
       if (jBtg !== null) item.hargaBtg = Math.max(0, parseInt(jBtg) || 0);
+    } else {
+      item.hargaSetengah = 0;
     }
     saveData();
   }
@@ -499,6 +714,7 @@
   function eksekusiResetHarian() {
     items.forEach(item => {
       item.jualBks = 0;
+      item.jualSetengah = 0;
       item.jualBtg = 0;
     });
     resetCashInput();
@@ -512,6 +728,7 @@
       item.etalaseBks = 0;
       item.etalaseBtg = 0;
       item.jualBks = 0;
+      item.jualSetengah = 0;
       item.jualBtg = 0;
     });
     resetCashInput();
@@ -530,18 +747,22 @@
     teks += `--------------------------------\n`;
 
     items.forEach(item => {
-      const omsetItem = (item.jualBks * item.hargaBks) + (item.jualBtg * item.hargaBtg);
-      const modalTerjualItem = (item.jualBks * item.modalBks) + ((item.jualBtg / item.isi) * item.modalBks);
+      const omsetItem = hitungOmsetItem(item);
+      const modalTerjualItem = hitungModalTerjualItem(item);
       const modalGudangItem = item.stokGudang * item.modalBks;
-      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / item.isi) * item.modalBks);
+      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / (item.isi || 16)) * item.modalBks);
 
       totalOmset += omsetItem;
       totalModalTerjual += modalTerjualItem;
       totalModalGudang += modalGudangItem;
       totalModalEtalase += modalEtalaseItem;
 
+      const jualLabel = item.hargaBtg > 0
+        ? `${item.jualBks} bks, ${item.jualSetengah || 0} (1/2), ${item.jualBtg} btg`
+        : `${item.jualBks} bks`;
+
       teks += `*${item.nama}*\n`;
-      teks += `- Terjual: ${item.jualBks} bks, ${item.jualBtg} btg (${formatRp(omsetItem)})\n`;
+      teks += `- Terjual: ${jualLabel} (${formatRp(omsetItem)})\n`;
       teks += `- Gudang: ${item.stokGudang} bks (${formatRp(modalGudangItem)})\n`;
       teks += `- Etalase: ${item.etalaseBks} bks, ${item.etalaseBtg} btg (${formatRp(modalEtalaseItem)})\n\n`;
     });
@@ -612,6 +833,110 @@
     document.getElementById('waModal').classList.remove('show');
   }
 
+  // =========================================================
+  // LOGIKA HALAMAN 2: HITUNG KEMBALIAN & TOTAL BELANJA CEPAT
+  // =========================================================
+  let calcItems = [];
+
+  function hitungKembalian() {
+    const total = Math.max(0, parseInt(document.getElementById('inTotalBelanja').value) || 0);
+    const bayar = Math.max(0, parseInt(document.getElementById('inUangBayar').value) || 0);
+    const selisih = bayar - total;
+
+    const labelEl = document.getElementById('resKembalianLabel');
+    const valEl = document.getElementById('resKembalianVal');
+
+    if (bayar === 0 && total === 0) {
+      labelEl.innerText = 'KEMBALIAN';
+      valEl.innerText = 'Rp 0';
+      valEl.classList.remove('kurang');
+      return;
+    }
+
+    if (selisih < 0) {
+      labelEl.innerText = 'UANG KURANG';
+      valEl.innerText = formatRp(selisih);
+      valEl.classList.add('kurang');
+    } else {
+      labelEl.innerText = 'KEMBALIAN';
+      valEl.innerText = formatRp(selisih);
+      valEl.classList.remove('kurang');
+    }
+  }
+
+  function resetKembalian() {
+    document.getElementById('inTotalBelanja').value = '';
+    document.getElementById('inUangBayar').value = '';
+    hitungKembalian();
+  }
+
+  function tambahItemHitung(qty) {
+    const inputEl = document.getElementById('inHargaItem');
+    const harga = Math.max(0, parseInt(inputEl.value) || 0);
+    if (harga <= 0) {
+      inputEl.focus();
+      return;
+    }
+
+    calcItems.push({
+      id: Date.now() + Math.random(),
+      harga,
+      qty,
+      subtotal: harga * qty
+    });
+
+    inputEl.value = '';
+    inputEl.focus();
+    renderCalcList();
+  }
+
+  function hapusItemHitung(id) {
+    calcItems = calcItems.filter(i => i.id !== id);
+    renderCalcList();
+  }
+
+  function renderCalcList() {
+    const listEl = document.getElementById('calcItemList');
+    if (calcItems.length === 0) {
+      listEl.innerHTML = '<div style="text-align:center; font-size:12px; color:var(--muted); padding:14px 0;">Belum ada item ditambahkan</div>';
+      document.getElementById('lblSubtotalBelanja').innerText = 'Rp 0';
+      return;
+    }
+
+    let totalSemua = 0;
+    listEl.innerHTML = '';
+
+    calcItems.forEach((item, idx) => {
+      totalSemua += item.subtotal;
+      const row = document.createElement('div');
+      row.className = 'calc-line';
+      const detailQty = item.qty > 1 ? `<small>(${formatRp(item.harga)} × ${item.qty})</small>` : '';
+      row.innerHTML = `
+        <div>#${idx + 1}. ${formatRp(item.subtotal)} ${detailQty}</div>
+        <button class="btn-del-line" onclick="hapusItemHitung(${item.id})">Hapus</button>
+      `;
+      listEl.appendChild(row);
+    });
+
+    document.getElementById('lblSubtotalBelanja').innerText = formatRp(totalSemua);
+  }
+
+  function kirimKeTotalBelanja() {
+    const totalSemua = calcItems.reduce((acc, i) => acc + i.subtotal, 0);
+    if (totalSemua <= 0) return;
+    document.getElementById('inTotalBelanja').value = totalSemua;
+    hitungKembalian();
+    document.getElementById('inUangBayar').focus();
+  }
+
+  function resetDaftarHitung() {
+    calcItems = [];
+    renderCalcList();
+  }
+
+  // =========================================================
+  // RENDER HALAMAN 1
+  // =========================================================
   function render() {
     const listEl = document.getElementById('productList');
     listEl.innerHTML = '';
@@ -619,6 +944,7 @@
     let totalOmset = 0;
     let totalModalTerjual = 0;
     let totalJualBks = 0;
+    let totalJualSetengah = 0;
     let totalJualBtg = 0;
     let totalGudangBks = 0;
     let totalEtalaseBks = 0;
@@ -627,14 +953,15 @@
     let totalModalEtalase = 0;
 
     items.forEach(item => {
-      const omsetItem = (item.jualBks * item.hargaBks) + (item.jualBtg * item.hargaBtg);
-      const modalTerjualItem = (item.jualBks * item.modalBks) + ((item.jualBtg / item.isi) * item.modalBks);
+      const omsetItem = hitungOmsetItem(item);
+      const modalTerjualItem = hitungModalTerjualItem(item);
       const modalGudangItem = item.stokGudang * item.modalBks;
-      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / item.isi) * item.modalBks);
+      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / (item.isi || 16)) * item.modalBks);
 
       totalOmset += omsetItem;
       totalModalTerjual += modalTerjualItem;
       totalJualBks += item.jualBks;
+      totalJualSetengah += (item.jualSetengah || 0);
       totalJualBtg += item.jualBtg;
       totalGudangBks += item.stokGudang;
       totalEtalaseBks += item.etalaseBks;
@@ -644,19 +971,29 @@
     });
 
     const filteredItems = items.filter(item => {
-      if (currentFilter === 'bungkusan') return item.hargaBtg <= 0;
-      if (currentFilter === 'ketengan') return item.hargaBtg > 0;
+      if (currentFilter === 'bungkusan' && item.hargaBtg > 0) return false;
+      if (currentFilter === 'ketengan' && item.hargaBtg <= 0) return false;
+      if (searchQuery && !item.nama.toLowerCase().includes(searchQuery)) return false;
       return true;
     });
 
-    filteredItems.forEach(item => {
-      const omsetItem = (item.jualBks * item.hargaBks) + (item.jualBtg * item.hargaBtg);
-      const modalGudangItem = item.stokGudang * item.modalBks;
-      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / item.isi) * item.modalBks);
+    if (filteredItems.length === 0) {
+      listEl.innerHTML = '<div style="text-align:center; font-size:13px; color:var(--muted); padding:20px 0;">Rokok tidak ditemukan</div>';
+    }
 
-      const infoEcer = item.hargaBtg > 0
-        ? `Ketengan ${formatRp(item.hargaBtg)}/btg`
-        : `Bungkusan saja`;
+    filteredItems.forEach(item => {
+      const omsetItem = hitungOmsetItem(item);
+      const modalGudangItem = item.stokGudang * item.modalBks;
+      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / (item.isi || 16)) * item.modalBks);
+
+      const isKetengan = item.hargaBtg > 0;
+      const infoEcer = isKetengan
+        ? `1/2 Bks: <strong>${formatRp(item.hargaSetengah)}</strong> • Ketengan: <strong>${formatRp(item.hargaBtg)}/btg</strong>`
+        : `Bungkusan saja (tidak diecer)`;
+
+      const jualDetail = isKetengan
+        ? `${item.jualBks} bks | ${item.jualSetengah || 0} (1/2) | ${item.jualBtg} btg`
+        : `${item.jualBks} bks`;
 
       const card = document.createElement('div');
       card.className = 'item-card';
@@ -687,7 +1024,7 @@
           <div class="stock-box">
             <span>Terjual & Omset</span>
             <strong class="c-omset">${formatRp(omsetItem)}</strong>
-            <small>${item.jualBks} bks | ${item.jualBtg} btg</small>
+            <small>${jualDetail}</small>
           </div>
         </div>
 
@@ -695,7 +1032,9 @@
           <button class="btn-move" onclick="pindahKeEtalase(${item.id})" title="Pindah 1 bungkus dari Gudang ke Etalase">Gudang → Etalase</button>
           <button class="btn-sell" onclick="jualBungkus(${item.id}, 1)">+1 Bks</button>
           <button class="btn-undo" onclick="jualBungkus(${item.id}, -1)" title="Batal / Kurangi 1 Bks">-1</button>
-          ${item.hargaBtg > 0 ? `
+          ${isKetengan ? `
+            <button class="btn-half" onclick="jualSetengah(${item.id}, 1)">+1/2</button>
+            <button class="btn-undo" onclick="jualSetengah(${item.id}, -1)" title="Batal / Kurangi 1/2 Bks">-1/2</button>
             <button class="btn-sell" onclick="jualBatang(${item.id}, 1)">+1 Btg</button>
             <button class="btn-undo" onclick="jualBatang(${item.id}, -1)" title="Batal / Kurangi 1 Btg">-1</button>
           ` : ''}
@@ -710,7 +1049,7 @@
     const totalModalSemua = totalModalGudang + totalModalEtalase;
 
     document.getElementById('totalOmset').innerText = formatRp(totalOmset);
-    document.getElementById('totalTerjualText').innerText = `${totalJualBks} Bks | ${totalJualBtg} Btg`;
+    document.getElementById('totalTerjualText').innerText = `${totalJualBks} Bks | ${totalJualSetengah} (1/2) | ${totalJualBtg} Btg`;
 
     document.getElementById('totalUntung').innerText = formatRp(totalUntung);
     document.getElementById('modalTerjualText').innerText = `Modal Terjual: ${formatRp(totalModalTerjual)}`;
