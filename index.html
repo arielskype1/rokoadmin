@@ -93,7 +93,7 @@
   .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
   .item-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
   .item-name { font-weight: 800; font-size: 15px; color: var(--primary); }
-  .item-price { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .item-price { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
   .btn-del { background: transparent; color: var(--red); padding: 2px 6px; font-size: 11px; }
 
   /* Grid Stok Gudang vs Etalase vs Terjual */
@@ -263,8 +263,8 @@
           <input type="number" id="inModalBks" placeholder="Contoh: 32500">
         </div>
         <div class="form-group">
-          <label>Isi per Bungkus (Btg)</label>
-          <input type="number" id="inIsi" value="16">
+          <label>Isi per Bungkus (Btg, khusus eceran)</label>
+          <input type="number" id="inIsi" value="12">
         </div>
         <div class="form-group">
           <label>Harga Jual / Bks (Rp)</label>
@@ -391,31 +391,30 @@
   </div>
 
 <script>
-  const STORAGE_KEY = 'rekap_rokok_gudang_etalase_v9';
-  const CASH_KEY = 'rekap_rokok_cash_simple_v9';
+  const STORAGE_KEY = 'rekap_rokok_gudang_etalase_v10';
+  const CASH_KEY = 'rekap_rokok_cash_simple_v10';
   let currentFilter = 'all';
   let searchQuery = '';
 
   const defaultData = [
-    { id: 1,  nama: 'Sampoerna Prima',  modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 2,  nama: 'Sampoerna',        modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 3,  nama: 'Classmild',        modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 4,  nama: 'Intra',            modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 5,  nama: '76 Mangga Royal',  modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 6,  nama: 'Garpit',           modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 3000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 7,  nama: 'Signature',        modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 3000, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 8,  nama: 'Magnum',           modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2500, isi: 20, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 9,  nama: '76 Apel',          modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 10, nama: 'Djarum Super',     modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2500, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 11, nama: 'Samsu',            modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 12, nama: 'Djarum Cokelat',   modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 2000, isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
-    { id: 13, nama: 'Tenberry',         modalBks: 0, hargaBks: 0, hargaSetengah: 0,     hargaBtg: 0,    isi: 16, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 }
+    { id: 1,  nama: 'Sampoerna Prima',  modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 0,    isi: 0,  stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 2,  nama: 'Sampoerna',        modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 0,    isi: 0,  stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 3,  nama: 'Classmild',        modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 0,    isi: 0,  stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 4,  nama: 'Intra',            modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 0,    isi: 0,  stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 5,  nama: '76 Mangga Royal',  modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 0,    isi: 0,  stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 6,  nama: 'Garpit',           modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 3000, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 7,  nama: 'Signature',        modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 3000, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 8,  nama: 'Magnum',           modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 2500, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 9,  nama: '76 Apel',          modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 2000, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 10, nama: 'Djarum Super',     modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 2500, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 11, nama: 'Samsu',            modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 2000, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 12, nama: 'Djarum Cokelat',   modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 2000, isi: 12, stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 },
+    { id: 13, nama: 'Tenberry',         modalBks: 0, hargaBks: 0, hargaSetengah: 0, hargaBtg: 0,    isi: 0,  stokGudang: 0, etalaseBks: 0, etalaseBtg: 0, jualBks: 0, jualSetengah: 0, jualBtg: 0 }
   ];
 
   let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
   let cashFisik = parseInt(localStorage.getItem(CASH_KEY)) || 0;
 
-  // Navigasi Halaman
   function switchPage(page) {
     document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
@@ -433,6 +432,11 @@
     return sign + Math.abs(Math.round(angka || 0)).toLocaleString('id-ID');
   }
 
+  function getIsiBtg(item) {
+    if (item.hargaBtg <= 0) return 0;
+    return item.isi > 0 ? item.isi : 12;
+  }
+
   function hitungOmsetItem(item) {
     return (item.jualBks * (item.hargaBks || 0)) +
            (item.jualSetengah * (item.hargaSetengah || 0)) +
@@ -440,8 +444,15 @@
   }
 
   function hitungModalTerjualItem(item) {
-    const bksTerpakai = item.jualBks + (item.jualSetengah * 0.5) + (item.jualBtg / (item.isi || 16));
+    const isiBtg = getIsiBtg(item);
+    const bksTerpakai = item.jualBks + (item.jualSetengah * 0.5) + (isiBtg > 0 ? (item.jualBtg / isiBtg) : 0);
     return bksTerpakai * (item.modalBks || 0);
+  }
+
+  function hitungModalEtalaseItem(item) {
+    const isiBtg = getIsiBtg(item);
+    const ecerBks = isiBtg > 0 ? (item.etalaseBtg / isiBtg) : 0;
+    return (item.etalaseBks + ecerBks) * (item.modalBks || 0);
   }
 
   function setTanggal() {
@@ -527,10 +538,10 @@
   function tambahProduk() {
     const nama = document.getElementById('inNama').value.trim();
     const modalBks = parseInt(document.getElementById('inModalBks').value) || 0;
-    const isi = parseInt(document.getElementById('inIsi').value) || 16;
     const hargaBks = parseInt(document.getElementById('inHargaBks').value) || 0;
     const hargaSetengah = parseInt(document.getElementById('inHargaSetengah').value) || 0;
     const hargaBtg = parseInt(document.getElementById('inHargaBtg').value) || 0;
+    const isi = hargaBtg > 0 ? (parseInt(document.getElementById('inIsi').value) || 12) : 0;
     const stokGudang = parseInt(document.getElementById('inStokGudang').value) || 0;
     const etalaseBks = parseInt(document.getElementById('inStokEtalase').value) || 0;
 
@@ -551,6 +562,7 @@
     ['inNama', 'inModalBks', 'inHargaBks', 'inHargaSetengah', 'inHargaBtg', 'inStokGudang', 'inStokEtalase'].forEach(id => {
       document.getElementById(id).value = '';
     });
+    document.getElementById('inIsi').value = '12';
     toggleAddForm();
     saveData();
   }
@@ -591,7 +603,8 @@
     const item = items.find(i => i.id === id);
     if (!item || item.hargaBtg <= 0) return;
 
-    const btgSetengah = Math.ceil((item.isi || 16) / 2);
+    const isiBtg = getIsiBtg(item);
+    const btgSetengah = Math.ceil(isiBtg / 2);
 
     if (jumlah > 0) {
       if (item.hargaSetengah <= 0) {
@@ -604,7 +617,7 @@
           return;
         }
         item.etalaseBks -= 1;
-        item.etalaseBtg += (item.isi || 16);
+        item.etalaseBtg += isiBtg;
       }
       item.etalaseBtg -= btgSetengah;
       item.jualSetengah = (item.jualSetengah || 0) + 1;
@@ -612,8 +625,8 @@
       if ((item.jualSetengah || 0) <= 0) return;
       item.etalaseBtg += btgSetengah;
       item.jualSetengah -= 1;
-      while (item.etalaseBtg >= (item.isi || 16)) {
-        item.etalaseBtg -= (item.isi || 16);
+      while (item.etalaseBtg >= isiBtg) {
+        item.etalaseBtg -= isiBtg;
         item.etalaseBks += 1;
       }
     }
@@ -624,6 +637,8 @@
     const item = items.find(i => i.id === id);
     if (!item || item.hargaBtg <= 0) return;
 
+    const isiBtg = getIsiBtg(item);
+
     if (jumlah > 0) {
       if (item.etalaseBtg <= 0) {
         if (item.etalaseBks <= 0) {
@@ -631,7 +646,7 @@
           return;
         }
         item.etalaseBks -= 1;
-        item.etalaseBtg += (item.isi || 16);
+        item.etalaseBtg += isiBtg;
       }
       item.etalaseBtg -= 1;
       item.jualBtg += 1;
@@ -639,8 +654,8 @@
       if (item.jualBtg <= 0) return;
       item.etalaseBtg += 1;
       item.jualBtg -= 1;
-      if (item.etalaseBtg >= (item.isi || 16)) {
-        item.etalaseBtg -= (item.isi || 16);
+      if (item.etalaseBtg >= isiBtg) {
+        item.etalaseBtg -= isiBtg;
         item.etalaseBks += 1;
       }
     }
@@ -660,6 +675,11 @@
     item.hargaBks = Math.max(0, parseInt(jBks) || 0);
 
     if (item.hargaBtg > 0) {
+      const isiSaatIni = getIsiBtg(item);
+      const isiBaru = prompt(`[${item.nama}] Jumlah Batang per Bungkus:`, isiSaatIni);
+      if (isiBaru === null) return;
+      item.isi = Math.max(1, parseInt(isiBaru) || 12);
+
       const saranSetengah = item.hargaSetengah || (item.hargaBks > 0 ? Math.round(item.hargaBks / 2) : 0);
       const jSetengah = prompt(`[${item.nama}] Harga JUAL 1/2 Bungkus (Rp):`, saranSetengah);
       if (jSetengah === null) return;
@@ -668,6 +688,7 @@
       const jBtg = prompt(`[${item.nama}] Harga JUAL Ketengan / Batang (Rp):`, item.hargaBtg);
       if (jBtg !== null) item.hargaBtg = Math.max(0, parseInt(jBtg) || 0);
     } else {
+      item.isi = 0;
       item.hargaSetengah = 0;
     }
     saveData();
@@ -750,21 +771,26 @@
       const omsetItem = hitungOmsetItem(item);
       const modalTerjualItem = hitungModalTerjualItem(item);
       const modalGudangItem = item.stokGudang * item.modalBks;
-      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / (item.isi || 16)) * item.modalBks);
+      const modalEtalaseItem = hitungModalEtalaseItem(item);
 
       totalOmset += omsetItem;
       totalModalTerjual += modalTerjualItem;
       totalModalGudang += modalGudangItem;
       totalModalEtalase += modalEtalaseItem;
 
-      const jualLabel = item.hargaBtg > 0
+      const isKetengan = item.hargaBtg > 0;
+      const jualLabel = isKetengan
         ? `${item.jualBks} bks, ${item.jualSetengah || 0} (1/2), ${item.jualBtg} btg`
         : `${item.jualBks} bks`;
+
+      const etalaseLabel = isKetengan
+        ? `${item.etalaseBks} bks, ${item.etalaseBtg} btg (isi ${getIsiBtg(item)} btg/bks)`
+        : `${item.etalaseBks} bks`;
 
       teks += `*${item.nama}*\n`;
       teks += `- Terjual: ${jualLabel} (${formatRp(omsetItem)})\n`;
       teks += `- Gudang: ${item.stokGudang} bks (${formatRp(modalGudangItem)})\n`;
-      teks += `- Etalase: ${item.etalaseBks} bks, ${item.etalaseBtg} btg (${formatRp(modalEtalaseItem)})\n\n`;
+      teks += `- Etalase: ${etalaseLabel} (${formatRp(modalEtalaseItem)})\n\n`;
     });
 
     const totalUntung = totalOmset - totalModalTerjual;
@@ -956,7 +982,7 @@
       const omsetItem = hitungOmsetItem(item);
       const modalTerjualItem = hitungModalTerjualItem(item);
       const modalGudangItem = item.stokGudang * item.modalBks;
-      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / (item.isi || 16)) * item.modalBks);
+      const modalEtalaseItem = hitungModalEtalaseItem(item);
 
       totalOmset += omsetItem;
       totalModalTerjual += modalTerjualItem;
@@ -984,16 +1010,22 @@
     filteredItems.forEach(item => {
       const omsetItem = hitungOmsetItem(item);
       const modalGudangItem = item.stokGudang * item.modalBks;
-      const modalEtalaseItem = (item.etalaseBks * item.modalBks) + ((item.etalaseBtg / (item.isi || 16)) * item.modalBks);
+      const modalEtalaseItem = hitungModalEtalaseItem(item);
 
       const isKetengan = item.hargaBtg > 0;
+      const isiBtg = getIsiBtg(item);
+
       const infoEcer = isKetengan
-        ? `1/2 Bks: <strong>${formatRp(item.hargaSetengah)}</strong> • Ketengan: <strong>${formatRp(item.hargaBtg)}/btg</strong>`
+        ? `Isi: <strong>${isiBtg} btg/bks</strong> • 1/2 Bks: <strong>${formatRp(item.hargaSetengah)}</strong> • Ketengan: <strong>${formatRp(item.hargaBtg)}/btg</strong>`
         : `Bungkusan saja (tidak diecer)`;
 
       const jualDetail = isKetengan
         ? `${item.jualBks} bks | ${item.jualSetengah || 0} (1/2) | ${item.jualBtg} btg`
         : `${item.jualBks} bks`;
+
+      const etalaseText = isKetengan
+        ? `${item.etalaseBks} bks | ${item.etalaseBtg} btg`
+        : `${item.etalaseBks} bks`;
 
       const card = document.createElement('div');
       card.className = 'item-card';
@@ -1018,7 +1050,7 @@
           </div>
           <div class="stock-box">
             <span>Etalase</span>
-            <strong class="c-etalase">${item.etalaseBks} bks | ${item.etalaseBtg} btg</strong>
+            <strong class="c-etalase">${etalaseText}</strong>
             <small>${formatRp(modalEtalaseItem)}</small>
           </div>
           <div class="stock-box">
